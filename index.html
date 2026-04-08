@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>СОВАФОН — ЖИВАЯ ДЕМКА</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Courier New', 'Comic Sans MS', monospace;
+            background: #03070f;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ЖИВОЙ ФОН: ночное небо с мерцанием, луна-унитаз, пролетающие совы */
+        .app {
+            width: 100%;
+            max-width: 650px;
+            height: 100vh;
+            background: radial-gradient(circle at 30% 20%, #0a1a2a, #020408);
+            position: relative;
+            box-shadow: 0 0 0 6px #c98f3e, 0 0 0 12px #5c3a1a;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 2;
+        }
+        /* звёзды */
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: twinkle 2s infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(1);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+        /* луна-унитаз */
+        .moon-toilet {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 70px;
+            filter: drop-shadow(0 0 8px gold);
+            opacity: 0.7;
+            z-index: 0;
+            animation: floatMoon 6s infinite alternate;
+        }
+        @keyframes floatMoon {
+            0% { transform: translateY(0px) rotate(0deg);}
+            100% { transform: translateY(-15px) rotate(5deg);}
+        }
+        /* пролетающие фоновые совы */
+        .bg-owl {
+            position: absolute;
+            font-size: 40px;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 0;
+            animation: bgFly 18s linear infinite;
+        }
+        @keyframes bgFly {
+            0% { left: -80px; top: 10%;}
+            100% { left: 110%; top: 30%;}
+        }
+
+        /* основной интерфейс поверх фона */
+        .app > * {
+            z-index: 2;
+        }
+
+        /* шапка */
+        .header {
+            background: #1f2a1be6;
+            backdrop-filter: blur(6px);
+            padding: 12px;
+            border-bottom: 4px solid #c98f3e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #000000aa;
+            padding: 5px 12px;
+            border-radius: 40px;
+        }
+        .avatar {
+            font-size: 38px;
+            filter: drop-shadow(0 0 3px gold);
+            animation: avatarBlink 3s infinite;
+        }
+        @keyframes avatarBlink {
+            0%, 100% { transform: scale(1);}
+            50% { transform: scale(1.05); text-shadow: 0 0 4px lime;}
+        }
+        .bob-count {
+            background: #8b5a2b;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        .beshast {
+            background: #2a0f0fdd;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        /* ТЕРМОМЕТР С ГОВНОМ */
+        .shit-meter {
+            width: 120px;
+            height: 18px;
+            background: #4a2a1a;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid #8b5a2b;
+            position: relative;
+        }
+        .shit-fill {
+            width: 0%;
+            height: 100%;
+            background: repeating-linear-gradient(45deg, #6a3a1a, #6a3a1a 8px, #8b5a2b 8px, #8b5a2b 16px);
+            transition: width 0.2s;
+        }
+        .shit-fill::after {
+            content: "💩";
+            position: absolute;
+            right: -8px;
+            top: -10px;
+            font-size: 22px;
+            filter: drop-shadow(0 0 2px brown);
+        }
+
+        /* чат — погрызенные пузыри */
+        .chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        /* гусеница-скролл */
+        .chat::-webkit-scrollbar {
+            width: 14px;
+        }
+        .chat::-webkit-scrollbar-track {
+            background: #3a2a1a;
+            border-radius: 20px;
+        }
+        .chat::-webkit-scrollbar-thumb {
+            background: #7a5a2a;
+            border-radius: 20px;
+            background-image: repeating-linear-gradient(45deg, #a77a2a 0px, #a77a2a 4px, #5a3a1a 4px, #5a3a1a 8px);
+            border: 2px solid #c98f3e;
+        }
+        .message {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            max-width: 85%;
+        }
+        .my-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        /* пузыри в форме жука и совы */
+        .bubble {
+            background: #2c2118;
+            padding: 10px 16px;
+            border-radius: 30px 30px 30px 8px;
+            border: 2px solid #c98f3e;
+            position: relative;
+            box-shadow: 4px 4px 0 #5c3a1a;
+            word-break: break-word;
+            transition: 0.1s;
+        }
+        .my-message .bubble {
+            background: #4a3a2a;
+            border-radius: 30px 30px 8px 30px;
+        }
+        /* погрызенные края */
+        .bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: -8px;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #2c2118 60%, transparent 70%);
+        }
+        .message-text {
+            font-size: 0.9rem;
+        }
+        .time {
+            font-size: 0.6rem;
+            color: #bc9a6a;
+            margin-top: 4px;
+        }
+
+        /* КОРМУШКА ДЛЯ ЖУКОВ */
+        .input-area {
+            background: #1a1a0ae6;
+            backdrop-filter: blur(6px);
+            border-top: 4px solid #8b5a2b;
+            padding: 12px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .feeder {
+            flex: 1;
+            background: #2a2a1a;
+            border: 3px solid #a77a2a;
+            border-radius: 60px;
+            padding: 10px 18px;
+            color: #ffecb3;
+            font-family: monospace;
+            font-size: 1rem;
+            resize: none;
+            box-shadow: inset 0 0 10px #00000055;
+        }
+        /* ЖУК-ГРЫЗУН */
+        .beetle-btn {
+            background: #5a3a1a;
+            border: none;
+            font-size: 48px;
+            cursor: pointer;
+            border-radius: 60px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.05s linear;
+            box-shadow: 0 5px 0 #2a1a0a;
+        }
+        .beetle-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #2a1a0a;
+        }
+
+        .shop {
+            background: #1f1a0fe6;
+            backdrop-filter: blur(6px);
+            border-top: 2px solid #c98f3e;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 10px;
+        }
+        .shop-item {
+            background: #2c2118;
+            border-radius: 20px;
+            padding: 6px 12px;
+            text-align: center;
+            cursor: pointer;
+            min-width: 100px;
+            border: 1px solid #c98f3e;
+        }
+
+        .virus-warning {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: black;
+            color: red;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: shake 0.08s infinite;
+            text-align: center;
+            font-size: 2rem;
+        }
+        @keyframes shake {
+            0% { transform: translate(2px, 2px);}
+            100% { transform: translate(-2px, -2px);}
+        }
+        .close-virus {
+            background: #5a3a1a;
+            padding: 16px;
+            margin-top: 30px;
+            border-radius: 50px;
+            cursor: pointer;
+        }
+        .hidden { display: none; }
+        .flying-owl {
+            position: absolute;
+            top: 20%;
+            right: -100px;
+            font-size: 58px;
+            cursor: pointer;
+            z-index: 200;
+            animation: flyAcross 7s linear forwards;
+            filter: drop-shadow(0 0 10px gold);
+        }
+        @keyframes flyAcross {
+            0% { right: -100px; top: 15%;}
+            100% { right: 110%; top: 5%;}
+        }
+    </style>
+</head>
+<body>
+<div class="app" id="app">
+    <div class="stars" id="stars"></div>
+    <div class="moon-toilet">🌕🚽</div>
+
+    <div class="header">
+        <div class="user-info"><span class="avatar" id="avatar">🦉</span><span>СОВАФОН</span></div>
+        <div class="bob-count" id="bobCount">🫘 200</div>
+        <div class="beshast"><span>💩 БЕЩАСТЬ</span><div class="shit-meter"><div class="shit-fill" id="shitFill"></div></div></div>
+    </div>
+
+    <div class="chat" id="chatList"></div>
+
+    <div class="shop" id="shopPanel">
+        <div class="shop-item" data-gift="Жуки 100х" data-cost="20" data-emoji="🐛">🐛 Жуки 100х<br>20 🫘</div>
+        <div class="shop-item" data-gift="Стакан бобов" data-cost="30" data-emoji="🫘">🫘 Стакан бобов<br>30 🫘</div>
+        <div class="shop-item" data-gift="Крылатая ракета" data-cost="80" data-emoji="🚀">🚀 Ракета<br>80 🫘</div>
+        <div class="shop-item" data-gift="Могильная игла" data-cost="120" data-emoji="📍">📍 Игла<br>120 🫘</div>
+    </div>
+
+    <div class="input-area">
+        <textarea class="feeder" id="msgInput" rows="1" placeholder="Кормушка для жуков... пиши сюда"></textarea>
+        <button class="beetle-btn" id="sendBtn">🪲</button>
+    </div>
+</div>
+
+<script>
+    // ---- фон: звёзды и фоновые совы ----
+    const starsDiv = document.getElementById('stars');
+    for(let i=0;i<100;i++) {
+        let star = document.createElement('div');
+        star.className = 'star';
+        let size = Math.random()*3+1;
+        star.style.width = size+'px';
+        star.style.height = size+'px';
+        star.style.left = Math.random()*100+'%';
+        star.style.top = Math.random()*100+'%';
+        star.style.animationDelay = Math.random()*3+'s';
+        starsDiv.appendChild(star);
+    }
+    setInterval(() => {
+        let bgOwl = document.createElement('div');
+        bgOwl.className = 'bg-owl';
+        bgOwl.innerHTML = '🦉';
+        bgOwl.style.top = (Math.random()*80+10)+'%';
+        bgOwl.style.animationDuration = (Math.random()*12+12)+'s';
+        document.querySelector('.app').appendChild(bgOwl);
+        setTimeout(() => bgOwl.remove(), 20000);
+    }, 12000);
+
+    // --- данные ---
+    let user = { bobs: 200, beshastLevel: 0, messages: [], avatar: "🦉" };
+    const chatDiv = document.getElementById('chatList');
+    const bobSpan = document.getElementById('bobCount');
+    const shitFill = document.getElementById('shitFill');
+    const msgInput = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function save() { localStorage.setItem('sovafon_full', JSON.stringify(user)); }
+    function load() { let d = localStorage.getItem('sovafon_full'); if(d) user = JSON.parse(d); else user = { bobs:200, beshastLevel:0, messages:[], avatar:"🦉" }; updateUI(); renderMsgs(); }
+
+    function updateUI() {
+        bobSpan.innerText = `🫘 ${user.bobs}`;
+        let percent = Math.min(100, user.beshastLevel);
+        shitFill.style.width = percent+'%';
+        if(percent>=100) triggerFullShit();
+    }
+
+    function addMessage(text, isMine=true) {
+        user.messages.push({ text, isMine, time: new Date().toLocaleTimeString() });
+        if(user.messages.length>60) user.messages.shift();
+        renderMsgs();
+        save();
+        if(isMine && text.length>0) {
+            user.beshastLevel = Math.min(100, user.beshastLevel+1);
+            updateUI();
+        }
+    }
+
+    function renderMsgs() {
+        chatDiv.innerHTML = '';
+        for(let m of user.messages) {
+            let div = document.createElement('div');
+            div.className = 'message'+(m.isMine ? ' my-message' : '');
+            div.innerHTML = `<div class="bubble"><div class="message-text">${escapeHtml(m.text)}</div><div class="time">${m.time}</div></div>`;
+            chatDiv.appendChild(div);
+        }
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+    }
+
+    function escapeHtml(str) { return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    function sendGift(gift, cost, emoji) {
+        if(user.bobs>=cost) {
+            user.bobs-=cost;
+            addMessage(`🎁 ВЫ ОТПРАВИЛИ ${gift} ${emoji}`, true);
+            setTimeout(()=>{
+                addMessage(`🦉 СОВА-ПРОРОК: ${gift} ПРИНЯТ! БЕЩАСТЬ РАСТЁТ...`, false);
+                user.beshastLevel = Math.min(100, user.beshastLevel+7);
+                updateUI();
+                save();
+            },300);
+            save();
+        } else addMessage(`❌ НЕ ХВАТАЕТ БОБОВ! НУЖНО ${cost} 🫘`, true);
+    }
+
+    // летающие совы
+    function spawnOwl() {
+        if(document.querySelector('.flying-owl')) return;
+        let owl = document.createElement('div');
+        owl.className = 'flying-owl';
+        owl.innerHTML = '🦉📱';
+        owl.onclick = () => {
+            let reward = Math.floor(Math.random()*40)+25;
+            user.bobs += reward;
+            addMessage(`🦇 ВЫ СБИЛИ СОВУ! +${reward} БОБОВ`, true);
+            owl.remove();
+            save();
+            if(Math.random()<0.25) setTimeout(()=>{
+                let virusDiv = document.createElement('div');
+                virusDiv.className = 'virus-warning';
+                virusDiv.innerHTML = `<div>⚠️ ВИРУС! СОВЫ В БОБОФОНЕ! НАСРИТЕ ПОД ДВЕРЬ<br><button class="close-virus" id="virusBtn">Я НАСРАЛ 🚽</button></div>`;
+                document.body.appendChild(virusDiv);
+                document.getElementById('virusBtn').onclick = () => { virusDiv.remove(); addMessage("🚽 ВЫ НАСРАЛИ ПОД ДВЕРЬ, УРОВЕНЬ БЕЩАСТИ СНИЖЕН", true); user.beshastLevel = Math.max(0, user.beshastLevel-20); updateUI(); save(); };
+            }, 200);
+        };
+        document.getElementById('app').appendChild(owl);
+        setTimeout(()=> owl.remove(), 7000);
+    }
+    setInterval(()=>{ if(Math.random()<0.35) spawnOwl(); }, 13000);
+
+    // полный пиздец
+    function triggerFullShit() {
+        if(user.beshastLevel<100) return;
+        user.beshastLevel = 0;
+        updateUI();
+        let warning = document.createElement('div');
+        warning.className = 'virus-warning';
+        warning.innerHTML = `<div>💩💩 УРОВЕНЬ БЕЩАСТИ 100%! ТЕРМОМЕТР ПЕРЕПОЛНИЛСЯ ГОВНОМ 💩💩<br>СОВЫ АТАКУЮТ, ЖУКИ ГРЫЗУТ, ЗВУКИ СОВАСОВА<br><button class="close-virus" id="panicBtn">НАСРАТЬ ПОД ДВЕРЬ 🚽</button></div>`;
+        document.body.appendChild(warning);
+        let stolen = Math.min(40, user.bobs);
+        user.bobs -= stolen;
+        addMessage(`👹 БЕЩАСТЬ УКРАЛ ${stolen} БОБОВ`, true);
+        save();
+        document.getElementById('panicBtn').onclick = () => { warning.remove(); addMessage("🚽 ВЫ НАСРАЛИ ПОД ДВЕРЬ, КАКАЯ-ТО ЛЕГКОСТЬ", true); };
+    }
+
+    document.querySelectorAll('.shop-item').forEach(el=>{
+        el.addEventListener('click',()=>{
+            let gift = el.getAttribute('data-gift');
+            let cost = parseInt(el.getAttribute('data-cost'));
+            let emoji = el.getAttribute('data-emoji');
+            sendGift(gift,cost,emoji);
+        });
+    });
+
+    sendBtn.addEventListener('click', ()=>{
+        let txt = msgInput.value.trim();
+        if(!txt) return;
+        addMessage(txt, true);
+        msgInput.value = '';
+        if(Math.random()<0.4) setTimeout(()=>{
+            let answers = ["🦉 СОВА: ЖУКИ ГРЫЗУТ КАСТРЮЛИ", "🦉 СОВА: ТУАЛЕТЫ ЕШЬ", "🦉 СОВА: СОВЫ ТАЩАТ БОБОФОН НА ЮПИТЕР", "🦉 СОВА: УРОВЕНЬ БЕЩАСТИ РАСТЁТ"];
+            addMessage(answers[Math.floor(Math.random()*answers.length)], false);
+        }, 500);
+    });
+    msgInput.addEventListener('keypress', (e)=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendBtn.click(); } });
+
+    load();
+</script>
+</body>
+</html>
